@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { eventGalleryPhotos, loadEventMedia } from '../data/eventMedia'

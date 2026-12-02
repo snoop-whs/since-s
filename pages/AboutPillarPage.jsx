@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { Link, useParams } from 'react-router'
 import { aboutPillars } from '../data/siteData'
 import NotFoundPage from './NotFoundPage'

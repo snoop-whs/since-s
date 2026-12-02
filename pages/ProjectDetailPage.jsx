@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { Link, Navigate, useParams } from 'react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ministryLogo from '../assets/logo.m/s.webp'

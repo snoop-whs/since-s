@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 export const preferWebpImages = (entries) => {
   const paths = new Set(entries.map(([path]) => path))
 

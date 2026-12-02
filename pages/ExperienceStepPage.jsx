@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { Link, Navigate, useParams } from 'react-router'
 import { experienceSteps } from '../data/siteData'
 import { useLanguage } from '../i18n'

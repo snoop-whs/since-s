@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { Link } from 'react-router'
 import { founderProfile } from '../data/siteData'
 import { useLanguage } from '../i18n'

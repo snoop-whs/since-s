@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 export default function ScienceWordmark({ className = '' }) {
   return (
     <span className={`hero-title-glow ${className}`.trim()} aria-hidden="true">

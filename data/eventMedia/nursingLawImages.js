@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { compareAssetPaths, preferWebpImages } from './imageUtils'
 
 const entries = preferWebpImages([

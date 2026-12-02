@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import founderImage from '../assets/osama/osama-elmawy.webp'
 import ayaImage from '../assets/Aya/aya-nassar.webp'
 import forensicNursingCover from '../assets/aas/WhatsApp Image 2026-10-07 at 11.34.35 AM.webp'

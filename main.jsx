@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 // Source code copyright/contact: mekljoo@hotmail.com | 01025488243
 import React from 'react'
 import ReactDOM from 'react-dom/client'

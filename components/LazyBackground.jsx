@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { useEffect, useRef, useState } from 'react'
 
 export default function LazyBackground({ image, overlay, ...props }) {

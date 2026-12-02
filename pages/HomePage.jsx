@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 
 import { Link } from 'react-router'
 import ScienceWordmark from '../components/ScienceWordmark'

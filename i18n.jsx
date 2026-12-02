@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const LanguageContext = createContext(null)

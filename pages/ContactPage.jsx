@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Hussien Almlky. All rights reserved.
 import { contactInfo } from '../data/siteData'
 import { services } from '../data/siteData'
 import PhoneLinks from '../components/PhoneLinks'
