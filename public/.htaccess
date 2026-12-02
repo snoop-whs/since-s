@@ -1,0 +1,22 @@
+Options -MultiViews
+RewriteEngine On
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^about/?$ /about.html [L]
+RewriteRule ^services/?$ /services.html [L]
+RewriteRule ^our-work/?$ /work.html [L]
+RewriteRule ^case-studies/?$ /case-studies.html [L]
+RewriteRule ^science-experience/?$ /experience.html [L]
+RewriteRule ^team/?$ /team.html [L]
+RewriteRule ^contact/?$ /contact.html [L]
+RewriteRule ^social/?$ /social.html [L]
+
+RewriteRule ^about/.+$ about.html [L]
+RewriteRule ^services/.+$ services.html [L]
+RewriteRule ^our-work/.+$ work.html [L]
+RewriteRule ^science-experience/.+$ experience.html [L]
+RewriteRule ^team/.+$ team.html [L]
+RewriteRule ^social/.+$ social.html [L]

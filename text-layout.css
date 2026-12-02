@@ -1,0 +1,8 @@
+.journey-step {
+  overflow: visible;
+}
+
+.journey-step-label,
+.journey-step p {
+  overflow-wrap: anywhere;
+}
