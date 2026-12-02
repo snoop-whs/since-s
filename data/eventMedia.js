@@ -6,7 +6,6 @@ import heartprintAwareness from '../assets/H-d/heartprint-awareness-2026.webp'
 import heartprintShareJoy from '../assets/H-d/heartprint-share-joy-2026.webp'
 import heartprintAnnouncement from '../assets/H-d/heartprint-see-you-2026.webp'
 import worldDiabetesDayCover from '../assets/wdd/WhatsApp Image 2026-10-13 at 6.18.14 PM.webp'
-import diabetesInFocusLogo from '../assets/wdd-site/diabetes-in-focus-logo.webp'
 import diabetesConferencePhoto from '../assets/wdd-site/conference-care.webp'
 import diabetesCardiovascular from '../assets/wdd-site/cardiovascular.webp'
 import diabetesKidney from '../assets/wdd-site/kidney.webp'
@@ -134,11 +133,6 @@ const diabetesTopicImages = [
 
 const diabetesConferenceImages = [
   {
-    src: diabetesInFocusLogo,
-    alt: 'World Diabetes Day 2026 – Diabetes in Focus conference logo',
-    caption: 'World Diabetes Day 2026',
-  },
-  {
     src: diabetesConferencePhoto,
     alt: 'Diabetes in Focus conference invitation and event details',
     caption: '15 November 2026 · Semiramis InterContinental Cairo',
@@ -263,10 +257,6 @@ export const eventGalleryPhotos = {
     return innovationUniversityImages.map(({ src, alt }) => ({ src, alt }))
   }),
   'world-diabetes-day-event': [
-    {
-      src: diabetesInFocusLogo,
-      alt: 'World Diabetes Day 2026 – Diabetes in Focus conference logo',
-    },
     {
       src: diabetesConferencePhoto,
       alt: 'Diabetes in Focus conference invitation and event details',
