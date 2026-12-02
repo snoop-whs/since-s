@@ -231,7 +231,7 @@ export const projectPillars = [
   },
   {
     slug: 'world-diabetes-day-event',
-    status: 'UPCOMING',
+    status: 'COMPLETED',
     name: 'World Diabetes Day – Diabetes in Focus',
     label: 'Internal Medicine Scientific Conference',
     image: worldDiabetesDayCover,
