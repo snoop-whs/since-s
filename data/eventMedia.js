@@ -26,28 +26,19 @@ import womensHealthPoster from '../assets/whs/WhatsApp Image 2026-11-11 at 9.45.
 import womensHealthSummitFlyer from '../assets/whs/WhatsApp Image 2026-11-11 at 9.45.55 AM (1).jpeg'
 import womensHealthTracksPoster from '../assets/whs/WhatsApp Image 2026-11-11 at 9.45.55 AM (2).jpeg'
 import womensHealthSummitBrochure from '../assets/whs/WhatsApp Image 2026-11-11 at 9.45.55 AM (3).jpeg'
+import aqoctPoster from '../assets/vedio/AQOCT7UX8nUXqFbQc1WDCAbprhkkTRzKwVokIOTxVoyuNboCHhhdzLZ5DwF_nA-GVa9nBQJ0UpKCej0-fZE1-HU8MIl56Zz1-poster.webp'
+import patientSafetyPosterOne from '../assets/pshe/WhatsApp Video 2026-10-11 at 5.06.08 PM (1)-poster.webp'
+import patientSafetyPosterTwo from '../assets/pshe/WhatsApp Video 2026-10-11 at 5.06.08 PM-poster.webp'
+import patientSafetyPosterThree from '../assets/pshe/WhatsApp Video 2026-10-11 at 5.06.10 PM-poster.webp'
+import { compareAssetPaths } from './eventMedia/imageUtils'
 
-const preferWebpImages = (entries) => {
-  const paths = new Set(entries.map(([path]) => path))
-
-  return entries.flatMap(([path, src]) => {
-    if (/\.webp$/i.test(path)) {
-      const originalPath = ['.jpeg', '.jpg', '.png']
-        .map((extension) => path.replace(/\.webp$/i, extension))
-        .find((candidate) => paths.has(candidate))
-      return [[originalPath ?? path, src]]
-    }
-
-    if (/\.(?:jpe?g|png)$/i.test(path) && paths.has(path.replace(/\.(?:jpe?g|png)$/i, '.webp'))) {
-      return []
-    }
-
-    return [[path, src]]
-  })
+const createCachedLoader = (loader) => {
+  let promise
+  return () => {
+    promise ??= loader()
+    return promise
+  }
 }
-
-const compareAssetPaths = (firstPath, secondPath) =>
-  firstPath < secondPath ? -1 : firstPath > secondPath ? 1 : 0
 
 const heartprintPostImages = [
   {
@@ -67,48 +58,19 @@ const heartprintPostImages = [
   },
 ]
 
-const greenHeartAllImages = Object.entries(
-  import.meta.glob('../assets/gren h/*.webp', { eager: true, import: 'default' }),
-)
-  .sort(([firstPath], [secondPath]) => compareAssetPaths(firstPath, secondPath))
-
-const greenHeartImages = greenHeartAllImages
-  .filter(([path]) => !/2026-10-26/i.test(path))
-  .map(([path, src], index) => ({
-    path,
-    src,
-    alt: `HEARTPRINT gallery image ${index + 1}`,
-    caption: 'HEARTPRINT',
-  }))
-
-const innovationUniversityGreenHeartImages = greenHeartAllImages
-  .filter(([path]) => /2026-10-26/i.test(path))
-  .map(([path, src], index) => ({
-    path,
-    src,
-    alt: `جامعة الابتكار صورة ${index + 1}`,
-    caption: 'جامعة الابتكار',
-  }))
-
-const nursingLawImages = preferWebpImages([
-  ...Object.entries(
-    import.meta.glob('../assets/Nursing Law/*.{jpeg,jpg,png,webp,avif}', { eager: true, import: 'default' }),
-  ),
-  ...Object.entries(
-    import.meta.glob('../assets/ed/*.{jpeg,jpg,png,webp,avif}', { eager: true, import: 'default' }),
-  ),
-  ...Object.entries(
-    import.meta.glob('../assets/sd/*.{jpeg,jpg,png,webp,avif}', { eager: true, import: 'default' }),
-  ),
-])
-  .sort(([firstPath], [secondPath]) => compareAssetPaths(firstPath, secondPath))
-  .map(([path, src]) => ({ path, src }))
-const nursingLawTeasers = nursingLawImages.slice(-2)
-const nursingLawGalleryPhotos = [
-  ...nursingLawTeasers,
-  ...nursingLawImages.filter(({ path }) => !nursingLawTeasers.some((teaser) => teaser.path === path)),
-]
-const nursingLawSlides = nursingLawImages
+const loadGreenHeartImageEntries = createCachedLoader(() => import('./eventMedia/greenHeartImages'))
+const loadNursingLawImages = createCachedLoader(() =>
+  import('./eventMedia/nursingLawImages').then((module) => module.nursingLawImages))
+const loadPatientSafetyImages = createCachedLoader(async () => {
+  const { patientSafetyImages } = await import('./eventMedia/patientSafetyImages')
+  return [
+    ...patientSafetyImages,
+    {
+      path: '../../assets/pshe/b8a924f9-2922-44e0-ada6-8885a7fd1cf2.webp',
+      src: patientSafetyCover,
+    },
+  ].sort(({ path: firstPath }, { path: secondPath }) => compareAssetPaths(firstPath, secondPath))
+})
 
 const nursingLawSlideCaptions = [
   'Event setup',
@@ -124,25 +86,28 @@ const nursingLawSlideCaptions = [
 ]
 
 const nursingLawVideos = Object.entries(
-  import.meta.glob('../assets/vedio/*.{mp4,webm,mov,m4v}', { eager: true, import: 'default' }),
+  import.meta.glob('../assets/vedio/*-compressed.mp4', { eager: true, import: 'default' }),
 )
   .sort(([firstPath], [secondPath]) => compareAssetPaths(firstPath, secondPath))
-  .map(([path, src], index) => ({
+  .map(([path, src]) => ({
     path,
     src,
-    poster: nursingLawSlides[index % nursingLawSlides.length]?.src ?? forensicNursingCover,
+    poster: aqoctPoster,
   }))
 
-const patientSafetyImages = preferWebpImages(Object.entries(
-  import.meta.glob('../assets/pshe/*.{jpeg,jpg,png,webp,avif}', { eager: true, import: 'default' }),
-))
-  .sort(([firstPath], [secondPath]) => compareAssetPaths(firstPath, secondPath))
-  .map(([path, src]) => ({ path, src }))
 const patientSafetyVideos = Object.entries(
-  import.meta.glob('../assets/pshe/*.{mp4,webm,mov,m4v}', { eager: true, import: 'default' }),
+  import.meta.glob('../assets/pshe/*-compressed.mp4', { eager: true, import: 'default' }),
 )
   .sort(([firstPath], [secondPath]) => compareAssetPaths(firstPath, secondPath))
-  .map(([path, src]) => ({ path, src, poster: patientSafetyCover }))
+  .map(([path, src]) => ({
+    path,
+    src,
+    poster: path.includes('5.06.08 PM (1)-compressed.mp4')
+      ? patientSafetyPosterOne
+      : path.includes('5.06.08 PM-compressed.mp4')
+        ? patientSafetyPosterTwo
+        : patientSafetyPosterThree,
+  }))
 
 const diabetesTopicImages = [
   { src: diabetesCardiovascular, title: 'Diabetes and Cardiovascular Disease' },
@@ -203,35 +168,6 @@ const womensHealthSummitImages = [
   },
 ]
 
-const innovationUniversityImages = [
-  ...innovationUniversityGreenHeartImages,
-]
-
-const eventHighlightSlides = {
-  'forensic-nursing-scientific-day': nursingLawSlides.map(({ src }, index) => ({
-    src,
-    alt: `Nursing Law & Forensic Science Day event image ${index + 1}`,
-    caption: nursingLawSlideCaptions[index % nursingLawSlideCaptions.length],
-  })),
-  'patient-safety-health-economics-scientific-day': patientSafetyImages.map(({ src }, index) => ({
-    src,
-    alt: `Patient Safety & Health Economics Scientific Day image ${index + 1}`,
-    caption: 'Event highlights',
-  })),
-  'world-diabetes-day-event': diabetesConferenceImages,
-  'egypt-womens-health-summit': womensHealthSummitImages,
-  'green-heart': [
-    ...heartprintPostImages,
-    ...greenHeartImages,
-    {
-      src: heartprintCover,
-      alt: 'Green Heart World Heart Day campaign artwork',
-      caption: 'A Doctor’s Touch. A Lasting Impact.',
-    },
-  ],
-  'innovation-university': innovationUniversityImages,
-}
-
 export const eventVideos = {
   'forensic-nursing-scientific-day': nursingLawVideos.map(({ src, poster }, index) => ({
     src,
@@ -242,47 +178,6 @@ export const eventVideos = {
     src,
     poster,
     alt: `Patient Safety & Health Economics Scientific Day video ${index + 1}`,
-  })),
-}
-
-export const eventGalleryTeasers = {
-  'forensic-nursing-scientific-day': nursingLawTeasers.map(({ src }, index) => ({
-    src,
-    alt: `Nursing Law & Forensic Science Day gallery preview ${index + 1}`,
-  })),
-  'patient-safety-health-economics-scientific-day': patientSafetyImages.slice(-2).map(({ src }, index) => ({
-    src,
-    alt: `Patient Safety & Health Economics Scientific Day gallery preview ${index + 1}`,
-  })),
-}
-
-export const eventGalleryPhotos = {
-  'green-heart': [
-    ...heartprintPostImages.map(({ src, alt }) => ({ src, alt })),
-    ...greenHeartImages.map(({ src, alt }) => ({ src, alt })),
-    { src: heartprintCover, alt: 'Green Heart World Heart Day campaign artwork' },
-  ],
-  'innovation-university': innovationUniversityImages.map(({ src, alt }) => ({ src, alt })),
-  'world-diabetes-day-event': [
-    {
-      src: diabetesInFocusLogo,
-      alt: 'World Diabetes Day 2026 – Diabetes in Focus conference logo',
-    },
-    {
-      src: diabetesConferencePhoto,
-      alt: 'Diabetes in Focus conference invitation and event details',
-    },
-    ...diabetesTopicImages.map(({ src, alt }) => ({ src, alt })),
-    { src: worldDiabetesDayCover, alt: 'World Diabetes Day – Diabetes in Focus conference poster' },
-  ],
-  'egypt-womens-health-summit': womensHealthSummitImages.map(({ src, alt }) => ({ src, alt })),
-  'forensic-nursing-scientific-day': nursingLawGalleryPhotos.map(({ src }, index) => ({
-    src,
-    alt: `Nursing Law & Forensic Science Day event image ${index + 1}`,
-  })),
-  'patient-safety-health-economics-scientific-day': patientSafetyImages.map(({ src }, index) => ({
-    src,
-    alt: `Patient Safety & Health Economics Scientific Day event image ${index + 1}`,
   })),
 }
 
@@ -300,16 +195,117 @@ const prioritizeGalleryPreviews = (highlights, galleryPhotos) => {
   ]
 }
 
-const preserveHighlightOrder = new Set([
-  'world-diabetes-day-event',
-  'green-heart',
-])
+const loadNursingLawMedia = createCachedLoader(async () => {
+  const nursingLawImages = await loadNursingLawImages()
+  const nursingLawTeasers = nursingLawImages.slice(-2)
+  const nursingLawGalleryPhotos = [
+    ...nursingLawTeasers,
+    ...nursingLawImages.filter(({ path }) => !nursingLawTeasers.some((teaser) => teaser.path === path)),
+  ]
+  const slides = nursingLawImages.map(({ src }, index) => ({
+    src,
+    alt: `Nursing Law & Forensic Science Day event image ${index + 1}`,
+    caption: nursingLawSlideCaptions[index % nursingLawSlideCaptions.length],
+  }))
 
-export const eventHighlights = Object.fromEntries(
-  Object.entries(eventHighlightSlides).map(([slug, highlights]) => [
-    slug,
-    preserveHighlightOrder.has(slug)
-      ? highlights
-      : prioritizeGalleryPreviews(highlights, eventGalleryPhotos[slug] ?? []),
-  ]),
-)
+  return {
+    teasers: nursingLawTeasers.map(({ src }, index) => ({
+      src,
+      alt: `Nursing Law & Forensic Science Day gallery preview ${index + 1}`,
+    })),
+    galleryPhotos: nursingLawGalleryPhotos.map(({ src }, index) => ({
+      src,
+      alt: `Nursing Law & Forensic Science Day event image ${index + 1}`,
+    })),
+    highlights: prioritizeGalleryPreviews(slides, nursingLawGalleryPhotos),
+  }
+})
+
+const loadPatientSafetyMedia = createCachedLoader(async () => {
+  const patientSafetyImages = await loadPatientSafetyImages()
+  const photos = patientSafetyImages.map(({ src }, index) => ({
+    src,
+    alt: `Patient Safety & Health Economics Scientific Day event image ${index + 1}`,
+  }))
+  const slides = patientSafetyImages.map(({ src }, index) => ({
+    src,
+    alt: `Patient Safety & Health Economics Scientific Day image ${index + 1}`,
+    caption: 'Event highlights',
+  }))
+
+  return {
+    teasers: patientSafetyImages.slice(-2).map(({ src }, index) => ({
+      src,
+      alt: `Patient Safety & Health Economics Scientific Day gallery preview ${index + 1}`,
+    })),
+    galleryPhotos: photos,
+    highlights: prioritizeGalleryPreviews(slides, photos),
+  }
+})
+
+export const eventGalleryTeasers = {
+  'forensic-nursing-scientific-day': createCachedLoader(async () => (await loadNursingLawMedia()).teasers),
+  'patient-safety-health-economics-scientific-day': createCachedLoader(async () => (await loadPatientSafetyMedia()).teasers),
+}
+
+export const eventGalleryPhotos = {
+  'green-heart': createCachedLoader(async () => {
+    const { greenHeartImages } = await loadGreenHeartImageEntries()
+    return [
+      ...heartprintPostImages.map(({ src, alt }) => ({ src, alt })),
+      ...greenHeartImages.map(({ src, alt }) => ({ src, alt })),
+      { src: heartprintCover, alt: 'Green Heart World Heart Day campaign artwork' },
+    ]
+  }),
+  'innovation-university': createCachedLoader(async () => {
+    const { innovationUniversityImages } = await loadGreenHeartImageEntries()
+    return innovationUniversityImages.map(({ src, alt }) => ({ src, alt }))
+  }),
+  'world-diabetes-day-event': [
+    {
+      src: diabetesInFocusLogo,
+      alt: 'World Diabetes Day 2026 – Diabetes in Focus conference logo',
+    },
+    {
+      src: diabetesConferencePhoto,
+      alt: 'Diabetes in Focus conference invitation and event details',
+    },
+    ...diabetesTopicImages.map(({ src, alt }) => ({ src, alt })),
+    { src: worldDiabetesDayCover, alt: 'World Diabetes Day – Diabetes in Focus conference poster' },
+  ],
+  'egypt-womens-health-summit': womensHealthSummitImages.map(({ src, alt }) => ({ src, alt })),
+  'forensic-nursing-scientific-day': createCachedLoader(async () => (await loadNursingLawMedia()).galleryPhotos),
+  'patient-safety-health-economics-scientific-day': createCachedLoader(async () => (await loadPatientSafetyMedia()).galleryPhotos),
+}
+
+export const loadEventMedia = (media) =>
+  typeof media === 'function' ? media() : Promise.resolve(media)
+
+export const eventHighlights = {
+  'forensic-nursing-scientific-day': createCachedLoader(async () => (await loadNursingLawMedia()).highlights),
+  'patient-safety-health-economics-scientific-day': createCachedLoader(async () => (await loadPatientSafetyMedia()).highlights),
+  'world-diabetes-day-event': prioritizeGalleryPreviews(
+    diabetesConferenceImages,
+    eventGalleryPhotos['world-diabetes-day-event'],
+  ),
+  'egypt-womens-health-summit': prioritizeGalleryPreviews(
+    womensHealthSummitImages,
+    eventGalleryPhotos['egypt-womens-health-summit'],
+  ),
+  'green-heart': createCachedLoader(async () => {
+    const { greenHeartImages } = await loadGreenHeartImageEntries()
+    return [
+      ...heartprintPostImages,
+      ...greenHeartImages,
+      {
+        src: heartprintCover,
+        alt: 'Green Heart World Heart Day campaign artwork',
+        caption: 'A Doctor’s Touch. A Lasting Impact.',
+      },
+    ]
+  }),
+  'innovation-university': createCachedLoader(async () => {
+    const { innovationUniversityImages } = await loadGreenHeartImageEntries()
+    return innovationUniversityImages
+  }),
+}

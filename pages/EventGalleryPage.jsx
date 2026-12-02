@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { eventGalleryPhotos } from '../data/eventMedia'
+import { eventGalleryPhotos, loadEventMedia } from '../data/eventMedia'
 import { projectPillars } from '../data/siteData'
 import { useLanguage } from '../i18n'
 import './EventGalleryPage.css'
@@ -44,9 +44,32 @@ export default function EventGalleryPage() {
   const { t } = useLanguage()
   const { projectSlug } = useParams()
   const project = projectPillars.find((item) => item.slug === projectSlug)
-  const photos = eventGalleryPhotos[projectSlug]
+  const photoData = eventGalleryPhotos[projectSlug]
+  const [galleryState, setGalleryState] = useState({ projectSlug: null, photos: null, status: 'loading' })
 
-  if (!project || !photos) {
+  useEffect(() => {
+    let isCancelled = false
+    setGalleryState({ projectSlug, photos: null, status: 'loading' })
+
+    if (!photoData) return () => {
+      isCancelled = true
+    }
+
+    loadEventMedia(photoData).then((photos) => {
+      if (!isCancelled) setGalleryState({ projectSlug, photos, status: 'loaded' })
+    }).catch((error) => {
+      console.error('Failed to load event gallery images', error)
+      if (!isCancelled) setGalleryState({ projectSlug, photos: null, status: 'error' })
+    })
+
+    return () => {
+      isCancelled = true
+    }
+  }, [photoData, projectSlug])
+
+  const photos = galleryState.projectSlug === projectSlug ? galleryState.photos : null
+
+  if (!project || !photoData) {
     return <Navigate to="/our-work" replace />
   }
 
@@ -61,11 +84,19 @@ export default function EventGalleryPage() {
         <h3>{t(project.eventTitle ?? project.name)}</h3>
       </div>
 
-      <div className="event-photo-grid">
-        {photos.map((photo, index) => (
-          <GalleryPhoto key={`${photo.src}-${index}`} photo={photo} index={index} t={t} />
-        ))}
-      </div>
+      {galleryState.status === 'error' && (
+        <p role="alert">{t('Event photos could not be loaded.')}</p>
+      )}
+      {!photos && galleryState.status !== 'error' && (
+        <p role="status" aria-busy="true">{t('Loading event photos…')}</p>
+      )}
+      {photos && (
+        <div className="event-photo-grid">
+          {photos.map((photo, index) => (
+            <GalleryPhoto key={`${photo.src}-${index}`} photo={photo} index={index} t={t} />
+          ))}
+        </div>
+      )}
     </section>
   )
 }

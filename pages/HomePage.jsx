@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import ScienceWordmark from '../components/ScienceWordmark'
 import LazyBackground from '../components/LazyBackground'
 import PhoneLinks from '../components/PhoneLinks'
-import heroVideo from '../assets/hero/hero.mp4'
+import heroVideo from '../assets/hero/hero-compressed.mp4'
+import heroPoster from '../assets/hero/hero-poster.webp'
 import {
   aboutPillars,
   ayaProfile,
@@ -50,7 +51,7 @@ export default function HomePage() {
 
         <div className="hero-media-panel" aria-label={t('Featured event summary')}>
           <div className="hero-media-image" aria-hidden="true">
-            <video className="hero-media-video" autoPlay muted loop playsInline preload="metadata">
+            <video className="hero-media-video" poster={heroPoster} autoPlay muted loop playsInline preload="metadata">
               <source src={heroVideo} type="video/mp4" />
             </video>
           </div>

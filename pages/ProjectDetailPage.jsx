@@ -1,9 +1,9 @@
 import { Link, Navigate, useParams } from 'react-router'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import ministryLogo from '../assets/logo.m/s.webp'
 import medicalServicesLogo from '../assets/logo.m/n.webp'
 import aasdLogo from '../assets/wdd-site/aasd-logo.webp'
-import { eventGalleryPhotos, eventHighlights, eventVideos } from '../data/eventMedia'
+import { eventGalleryPhotos, eventHighlights, eventVideos, loadEventMedia } from '../data/eventMedia'
 import { projectPillars } from '../data/siteData'
 import { useLanguage } from '../i18n'
 import LazyEventVideo from '../components/LazyEventVideo'
@@ -44,7 +44,7 @@ function HighlightSlide({ highlight, imageKey, imageStatus, shouldPreload, isAct
     <figure
       className={slideClassName}
       dir={language === 'ar' ? 'rtl' : 'ltr'}
-      style={{ '--highlight-backdrop': `url("${highlight.src}")` }}
+      style={{ '--highlight-backdrop': imageSource ? `url("${imageSource}")` : 'none' }}
     >
       {isActive && imageStatus === 'loading' && (
         <span className="highlight-slide-status" role="status">{t('Loading image')}</span>
@@ -91,21 +91,69 @@ export default function ProjectDetailPage() {
   const [advanceRequestedFor, setAdvanceRequestedFor] = useState(null)
   const [galleryPreviewIndex, setGalleryPreviewIndex] = useState(0)
   const [activeVideo, setActiveVideo] = useState(0)
+  const [loadedMedia, setLoadedMedia] = useState({
+    projectSlug: null,
+    highlights: EMPTY_MEDIA_ITEMS,
+    galleryPhotos: EMPTY_MEDIA_ITEMS,
+    status: 'loading',
+  })
 
   const project = currentIndex === -1 ? null : projectPillars[currentIndex]
   const previousProject = currentIndex <= 0 ? null : projectPillars[currentIndex - 1]
   const nextProject = currentIndex === -1 || currentIndex >= projectPillars.length - 1 ? null : projectPillars[currentIndex + 1]
-  const highlights = useMemo(() => {
-    if (!project) return EMPTY_MEDIA_ITEMS
-    return eventHighlights[projectSlug] ?? [{
-      src: project.image,
-      alt: `${project.name} event image`,
-      caption: project.name,
-    }]
-  }, [project, projectSlug])
+  const highlightData = project ? eventHighlights[projectSlug] : undefined
+  const galleryData = project ? eventGalleryPhotos[projectSlug] : undefined
+  const mediaLoadedForProject = loadedMedia.projectSlug === projectSlug && loadedMedia.status === 'loaded'
+  const highlights = mediaLoadedForProject ? loadedMedia.highlights : EMPTY_MEDIA_ITEMS
   const videos = project ? eventVideos[projectSlug] ?? EMPTY_MEDIA_ITEMS : EMPTY_MEDIA_ITEMS
   const hasExtendedEventInfo = Boolean(project?.eventTitle)
-  const galleryPhotos = project ? eventGalleryPhotos[projectSlug] ?? EMPTY_MEDIA_ITEMS : EMPTY_MEDIA_ITEMS
+  const galleryPhotos = mediaLoadedForProject ? loadedMedia.galleryPhotos : EMPTY_MEDIA_ITEMS
+
+  useEffect(() => {
+    let isCancelled = false
+
+    if (!project) return () => {
+      isCancelled = true
+    }
+
+    setLoadedMedia({
+      projectSlug,
+      highlights: EMPTY_MEDIA_ITEMS,
+      galleryPhotos: EMPTY_MEDIA_ITEMS,
+      status: 'loading',
+    })
+
+    Promise.all([
+      loadEventMedia(highlightData ?? [{
+        src: project.image,
+        alt: `${project.name} event image`,
+        caption: project.name,
+      }]),
+      loadEventMedia(galleryData ?? EMPTY_MEDIA_ITEMS),
+    ]).then(([nextHighlights, nextGalleryPhotos]) => {
+      if (isCancelled) return
+      setLoadedMedia({
+        projectSlug,
+        highlights: nextHighlights,
+        galleryPhotos: nextGalleryPhotos,
+        status: 'loaded',
+      })
+    }).catch((error) => {
+      console.error('Failed to load event images', error)
+      if (!isCancelled) {
+        setLoadedMedia({
+          projectSlug,
+          highlights: EMPTY_MEDIA_ITEMS,
+          galleryPhotos: EMPTY_MEDIA_ITEMS,
+          status: 'error',
+        })
+      }
+    })
+
+    return () => {
+      isCancelled = true
+    }
+  }, [galleryData, highlightData, project, projectSlug])
 
   const slides = highlights
   const currentSlide = slides.length ? activeSlide % slides.length : 0
@@ -296,61 +344,71 @@ export default function ProjectDetailPage() {
       )}
 
       <div className="event-highlights" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-        <div className="event-highlights-header">
-          <p className="kicker">{t('Event Highlights')}</p>
-          <div className="event-highlights-controls">
-            <button type="button" className="highlight-arrow" onClick={showPreviousSlide} aria-label={t('Previous slide')}>
-              ‹
-            </button>
-            <button type="button" className="highlight-arrow" onClick={showNextSlide} aria-label={t('Next slide')}>
-              ›
-            </button>
-            <span className="swipe-hint">{t('Swipe')}</span>
-            <span className="highlight-counter" aria-label={`${currentSlide + 1} / ${slides.length}`}>
-              {currentSlide + 1} / {slides.length}
-            </span>
-          </div>
-        </div>
+        {!mediaLoadedForProject && (loadedMedia.projectSlug !== projectSlug || loadedMedia.status === 'loading') && (
+          <p role="status" aria-busy="true">{t('Loading event images…')}</p>
+        )}
+        {loadedMedia.projectSlug === projectSlug && loadedMedia.status === 'error' && (
+          <p role="alert">{t('Event images could not be loaded.')}</p>
+        )}
+        {mediaLoadedForProject && (
+          <>
+            <div className="event-highlights-header">
+              <p className="kicker">{t('Event Highlights')}</p>
+              <div className="event-highlights-controls">
+                <button type="button" className="highlight-arrow" onClick={showPreviousSlide} aria-label={t('Previous slide')}>
+                  ‹
+                </button>
+                <button type="button" className="highlight-arrow" onClick={showNextSlide} aria-label={t('Next slide')}>
+                  ›
+                </button>
+                <span className="swipe-hint">{t('Swipe')}</span>
+                <span className="highlight-counter" aria-label={`${currentSlide + 1} / ${slides.length}`}>
+                  {currentSlide + 1} / {slides.length}
+                </span>
+              </div>
+            </div>
 
-        <div className="highlight-viewport" aria-live="polite">
-          <div
-            className="highlight-track"
-            dir="ltr"
-            style={{
-              transform: `translateX(-${currentSlide * 100}%)`,
-            }}
-          >
-            {slides.map((highlight, index) => (
-              <HighlightSlide
-                key={getSlideKey(highlight, index)}
-                highlight={highlight}
-                imageKey={getSlideKey(highlight, index)}
-                imageStatus={imageStatuses[getSlideKey(highlight, index)] ?? (
-                  index === currentSlide || index === nextSlide || index === pendingSlide
-                    ? 'loading'
-                    : 'pending'
-                )}
-                shouldPreload={index === currentSlide || index === nextSlide || index === pendingSlide}
-                isActive={index === currentSlide}
-                onImageStatusChange={updateImageStatus}
-                language={language}
-                t={t}
-              />
-            ))}
-          </div>
-        </div>
+            <div className="highlight-viewport" aria-live="polite">
+              <div
+                className="highlight-track"
+                dir="ltr"
+                style={{
+                  transform: `translateX(-${currentSlide * 100}%)`,
+                }}
+              >
+                {slides.map((highlight, index) => (
+                  <HighlightSlide
+                    key={getSlideKey(highlight, index)}
+                    highlight={highlight}
+                    imageKey={getSlideKey(highlight, index)}
+                    imageStatus={imageStatuses[getSlideKey(highlight, index)] ?? (
+                      index === currentSlide || index === nextSlide || index === pendingSlide
+                        ? 'loading'
+                        : 'pending'
+                    )}
+                    shouldPreload={index === currentSlide || index === nextSlide || index === pendingSlide}
+                    isActive={index === currentSlide}
+                    onImageStatusChange={updateImageStatus}
+                    language={language}
+                    t={t}
+                  />
+                ))}
+              </div>
+            </div>
 
-        <div className="highlight-dots" aria-label={t('Event Highlights')}>
-          {slides.map((highlight, index) => (
-            <button
-              key={`${highlight.src}-dot-${index}`}
-              type="button"
-              className={index === currentSlide ? 'is-active' : ''}
-              aria-label={`${t('Go to slide')} ${index + 1}`}
-              onClick={() => requestSlide(index)}
-            />
-          ))}
-        </div>
+            <div className="highlight-dots" aria-label={t('Event Highlights')}>
+              {slides.map((highlight, index) => (
+                <button
+                  key={`${highlight.src}-dot-${index}`}
+                  type="button"
+                  className={index === currentSlide ? 'is-active' : ''}
+                  aria-label={`${t('Go to slide')} ${index + 1}`}
+                  onClick={() => requestSlide(index)}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {(galleryPhotos.length > 0 || videos.length > 0) && (
